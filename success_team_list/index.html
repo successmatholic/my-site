@@ -181,6 +181,9 @@
     { title: "[저사용] 나만의 시험지 만들기 5초 미리보기", path: "https://matholic-lite-exam.netlify.app/", owner: "이지만", date: "2026-11-13" },
     { title: "[저사용] 겨울방학 특강 교재 1분 완성 5초 미리보기", path: "https://vocal-haupia-3708cb.netlify.app/", owner: "이지만", date: "2026-12-11" },
     { title: "[저사용] 신입생 입학 테스트 5초 미리보기", path: "/lite-entry/", owner: "이지만", date: "2026-12-29" },
+    { title: "[아카데미] 2기 미션 안내", path: "https://matholic-mission2.netlify.app/", owner: "이지만", date: "2026-09-30" },
+    { title: "[아카데미] 2기 알림톡 안내 페이지", path: "https://matholic-academy2.netlify.app/", owner: "이지만", date: "2026-09-30" },
+    { title: "[아카데미] 2기 인증센터", path: "https://matholic-mission2.netlify.app/cert/", owner: "이지만", date: "2026-10-06" },
   ];
 
   // ── 튜토리얼 빌더로 생성된 페이지 ─────────────────────────────
@@ -240,12 +243,25 @@
   const SORTS = [
     { id: "new", label: "최신순", short: "최신" },
     { id: "abc", label: "가나다순", short: "가나다" },
+    { id: "topic", label: "주제별", short: "주제" },
   ];
 
   const ITEMS = [
     ...PROJECTS.map(it => ({ ...it, kind: "project" })),
     ...TUTORIALS.map(it => ({ ...it, kind: "tutorial" })),
   ].map(it => ({ ...it, owner: it.owner || "미확인" }));
+
+  // ── 주제별 보기 ─────────────────────────────────────────────
+  // 제목 맨 앞의 [말머리]가 같은 페이지끼리 묶습니다. 말머리가 없으면 튜토리얼 / 제작 페이지로 묶입니다.
+  const TOPIC_ORDER = ["라이트", "저사용", "아카데미"];
+  function topicOf(it) {
+    const m = it.title.match(/^\[([^\]]+)\]/);
+    return m ? m[1] : it.kind === "tutorial" ? "튜토리얼" : "제작 페이지";
+  }
+  function topicRank(t) {
+    const i = TOPIC_ORDER.indexOf(t);
+    return i >= 0 ? i : t === "튜토리얼" ? 98 : t === "제작 페이지" ? 99 : 50;
+  }
 
   const dataOwners = [...new Set(ITEMS.map(it => it.owner))];
   const extra = dataOwners.filter(o => !TEAM.includes(o) && o !== "미확인").sort((a, b) => a.localeCompare(b, "ko"));
@@ -332,6 +348,19 @@
     }
 
     items.sort((a, b) => (b.date || "").localeCompare(a.date || "") || a.title.localeCompare(b.title, "ko"));
+    if (state.sort === "topic") {
+      const byTopic = new Map();
+      for (const it of items) {
+        const t = topicOf(it);
+        if (!byTopic.has(t)) byTopic.set(t, []);
+        byTopic.get(t).push(it);
+      }
+      const topics = [...byTopic.keys()].sort((a, b) => topicRank(a) - topicRank(b) || a.localeCompare(b, "ko"));
+      el.innerHTML = topics.map(t =>
+        `<section class="group"><h2>${esc(t)} ${byTopic.get(t).length}</h2><ul>${byTopic.get(t).map(it => rowHTML(it, true)).join("")}</ul></section>`
+      ).join("");
+      return;
+    }
     const groups = [];
     for (const it of items) {
       const label = monthLabel(it.date);
