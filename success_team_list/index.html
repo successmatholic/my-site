@@ -176,6 +176,11 @@
     { title: "학생 가이드 (매쓰홀릭 앱 프리미엄)", path: "/st-app-guide/", owner: "김민경", date: "2026-10-14" },
     { title: "원장님 학원 운영 도구 3종 (운영관리·학생관리·학습노트)", path: "/academy-tools/", owner: "김민경", date: "2026-10-23" },
     { title: "소단원 교재 프로세스 자료집", path: "/subunit-textbook-process/", owner: "허인경", date: "2026-10-26" },
+    { title: "[저사용] 진단평가 만들고 진단지 받기 따라하기", path: "https://matholic.netlify.app/", owner: "이지만", date: "2026-09-21" },
+    { title: "[저사용] 시험대장 유사시험지 만들기 따라하기", path: "https://matholic-exam.netlify.app/", owner: "이지만", date: "2026-10-07" },
+    { title: "[저사용] 나만의 시험지 만들기 5초 미리보기", path: "https://matholic-lite-exam.netlify.app/", owner: "이지만", date: "2026-11-13" },
+    { title: "[저사용] 겨울방학 특강 교재 1분 완성 5초 미리보기", path: "https://vocal-haupia-3708cb.netlify.app/", owner: "이지만", date: "2026-12-11" },
+    { title: "[저사용] 신입생 입학 테스트 5초 미리보기", path: "/lite-entry/", owner: "이지만", date: "2026-12-29" },
   ];
 
   // ── 튜토리얼 빌더로 생성된 페이지 ─────────────────────────────
@@ -364,7 +369,7 @@
       } catch (err) {}
     }
     else if (b.dataset.path) {
-      const ok = await copyText(SITE + b.dataset.path);
+      const ok = await copyText(new URL(b.dataset.path, SITE).href);
       b.textContent = ok ? "복사됨" : "복사 실패";
       b.classList.toggle("done", ok);
       setTimeout(() => { b.textContent = "복사"; b.classList.remove("done"); }, 1500);
